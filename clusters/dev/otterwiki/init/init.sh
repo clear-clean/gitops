@@ -3,13 +3,13 @@
 # Entrypoint des Images hat zu diesem Zeitpunkt Repository und settings.cfg
 # bereits angelegt.
 #
-#   1. Git-Einstellungen fuer den Abgleich mit Gitea
+#   1. Git-Einstellungen fuer den Abgleich mit Forgejo
 #   2. Administrator anlegen, falls er fehlt
 set -eu
 cd /app
 
-# --- 1. Abgleich mit Gitea ---------------------------------------------------
-# Das Wiki holt nach einem Merge in Gitea per "git pull" ab. Hat inzwischen
+# --- 1. Abgleich mit Forgejo ---------------------------------------------------
+# Das Wiki holt nach einem Merge in Forgejo per "git pull" ab. Hat inzwischen
 # jemand im Wiki geaendert, laufen beide Staende auseinander; ohne diese
 # Einstellung bricht git pull dann ab. So werden sie zusammengefuehrt, solange
 # nicht dieselbe Stelle betroffen ist.
@@ -20,8 +20,8 @@ git -C "${OTTERWIKI_REPOSITORY:-/app-data/repository}" config pull.rebase false
 # Administrator wuerde. Nur was fehlt, wird angelegt; bestehende Benutzer,
 # ihre Passwoerter und Rechte werden nie veraendert.
 #
-# Agenten bekommen keinen Benutzer im Wiki: sie arbeiten ueber das
-# Repository wiki/otterwiki in Gitea (siehe clusters/dev/gitea/bootstrap).
+# Agenten bekommen keinen Benutzer im Wiki. Ob und wie sie ueber das Repository
+# wiki/otterwiki in Forgejo arbeiten, ist noch offen.
 #
 # Erwartet: ADMIN_EMAIL, ADMIN_PASSWORD (aus dem Secret otterwiki-users).
 

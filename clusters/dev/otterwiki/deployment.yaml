@@ -66,7 +66,7 @@ spec:
         env:
         # Fest vorgegeben statt vom Image erzeugt: aus SECRET_KEY und der
         # Adresse des Remotes berechnet das Wiki die geheime Webhook-Adresse,
-        # die in Gitea hinterlegt ist. Sie muss einen Volume-Reset ueberstehen.
+        # die in Forgejo hinterlegt ist. Sie muss einen Volume-Reset ueberstehen.
         - name: SECRET_KEY
           valueFrom:
             secretKeyRef:
@@ -75,7 +75,7 @@ spec:
         volumeMounts:
         - name: data
           mountPath: /app-data
-        # SSH-Schluessel fuer den Abgleich mit Gitea (dort als Deploy-Key)
+        # SSH-Schluessel fuer den Abgleich mit Forgejo (dort als Deploy-Key)
         - name: sync
           mountPath: /sync
           readOnly: true
@@ -113,5 +113,5 @@ spec:
           secretName: otterwiki-sync
           defaultMode: 0440
           items:
-          - key: id_ed25519
+          - key: id_ed25519_forgejo
             path: id_ed25519
