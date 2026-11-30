@@ -56,8 +56,13 @@ spec:
         server:
           DOMAIN: forgejo.dev.cloud.clearclean.local
           ROOT_URL: https://forgejo.dev.cloud.clearclean.local/
-          # Git nur ueber HTTPS
-          DISABLE_SSH: true
+          # SSH ist nur innerhalb des Clusters erreichbar (Service forgejo-ssh,
+          # ClusterIP), es gibt keine Freigabe nach aussen. Genutzt wird es vom
+          # Otter Wiki fuer den Abgleich; Menschen und Agenten nehmen HTTPS.
+          # Ausdruecklich false, weil app.ini im Volume den alten Wert behielte.
+          DISABLE_SSH: false
+          SSH_DOMAIN: forgejo-ssh.forgejo.svc.cluster.local
+          SSH_PORT: 22
         database:
           DB_TYPE: postgres
           HOST: forgejo-db-rw.forgejo.svc.cluster.local:5432
@@ -65,6 +70,10 @@ spec:
           # Konten legt nur ein Administrator an, lesen nur mit Anmeldung
           DISABLE_REGISTRATION: true
           REQUIRE_SIGNIN_VIEW: true
+        webhook:
+          # Interne Adressen ruft Forgejo sonst nicht auf. Freigegeben ist
+          # genau der Service des Otter Wikis.
+          ALLOWED_HOST_LIST: otterwiki.otterwiki.svc.cluster.local
         # Kein Runner im Cluster
         actions:
           ENABLED: false

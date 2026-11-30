@@ -1,5 +1,5 @@
 # Fuehrt bootstrap.py aus. Ein Job ist unveraenderlich; durch die Annotation
-# legt Flux ihn neu an, sobald sich das Skript aendert
+# legt Flux ihn neu an, sobald sich Skript oder Schluessel aendert
 # (der Name der ConfigMap traegt einen Hash). Auf einem frischen Cluster
 # wartet das Skript, bis Forgejo antwortet.
 apiVersion: batch/v1
@@ -37,7 +37,7 @@ spec:
             secretKeyRef:
               name: forgejo-admin
               key: password
-        # AGENT_EMAIL, AGENT_PASSWORD
+        # AGENT_EMAIL, AGENT_PASSWORD, WEBHOOK_URL
         envFrom:
         - secretRef:
             name: forgejo-bootstrap

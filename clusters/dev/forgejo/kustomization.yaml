@@ -11,9 +11,10 @@ resources:
   - httproute-redirect.yaml
   # Objekte in Forgejo selbst, siehe bootstrap/bootstrap.py
   - bootstrap/job.yaml
-# Hash im Namen: aendert sich das Skript, legt Flux den Job neu an.
+# Hash im Namen: aendert sich Skript oder Schluessel, legt Flux den Job neu an.
 configMapGenerator:
   - name: forgejo-bootstrap
     namespace: forgejo
     files:
       - bootstrap/bootstrap.py
+      - bootstrap/wiki-deploy-key.pub
