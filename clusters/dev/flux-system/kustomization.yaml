@@ -10,6 +10,7 @@ resources:
 - dokuwiki-sync.yaml
 - cnpg-operator-sync.yaml
 - gitea-sync.yaml
+- forgejo-sync.yaml
 - otterwiki-sync.yaml
 - monitoring-sync.yaml
 - monitoring-config-sync.yaml

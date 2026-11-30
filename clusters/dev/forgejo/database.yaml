@@ -1,0 +1,26 @@
+# PostgreSQL fuer Forgejo, verwaltet vom CloudNativePG-Operator
+# (clusters/dev/cnpg-operator). Service forgejo-db-rw und Secret forgejo-db-app
+# erzeugt der Operator; die Zugangsdaten stehen nirgends im Repo.
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: forgejo-db
+  namespace: forgejo
+spec:
+  # Single-Node-Cluster: eine Instanz, keine Replikation.
+  instances: 1
+  # Fest gepinnt, damit ein Operator-Upgrade nicht nebenbei PostgreSQL anhebt.
+  imageName: ghcr.io/cloudnative-pg/postgresql:18.7-system-trixie
+  storage:
+    size: 5Gi
+    storageClass: local-path
+  bootstrap:
+    initdb:
+      database: forgejo
+      owner: forgejo
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      memory: 1Gi

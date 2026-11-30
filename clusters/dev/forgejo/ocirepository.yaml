@@ -1,0 +1,16 @@
+# Offizielles Forgejo-Helm-Chart (https://code.forgejo.org/forgejo-helm/forgejo-helm).
+# Chart 17.3.x liefert Forgejo 15. Es bringt bitnami-common mit, eine reine
+# Template-Bibliothek ohne eigene Objekte und Images.
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: OCIRepository
+metadata:
+  name: forgejo
+  namespace: flux-system
+spec:
+  interval: 1h0m0s
+  url: oci://code.forgejo.org/forgejo-helm/forgejo
+  ref:
+    semver: "17.3.x"
+  layerSelector:
+    mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
+    operation: copy

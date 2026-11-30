@@ -1,0 +1,112 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: forgejo
+  namespace: forgejo
+spec:
+  interval: 30m0s
+  chartRef:
+    kind: OCIRepository
+    name: forgejo
+    namespace: flux-system
+  # Forgejo startet erst, wenn die Datenbank da ist (Secret forgejo-db-app).
+  install:
+    remediation:
+      retries: 3
+  upgrade:
+    remediation:
+      retries: 3
+  values:
+    # RWO-Volume auf einem Node: alten Pod erst beenden, dann neuen starten.
+    strategy:
+      type: Recreate
+
+    persistence:
+      enabled: true
+      claimName: forgejo-data
+      size: 10Gi
+      storageClass: local-path
+
+    resources:
+      requests:
+        cpu: 100m
+        memory: 256Mi
+      limits:
+        memory: 1Gi
+
+    # Helm-Test-Hook (busybox:latest) nicht anlegen
+    test:
+      enabled: false
+
+    # Das Chart nennt den Abschnitt aus historischen Gruenden "gitea".
+    gitea:
+      admin:
+        existingSecret: forgejo-admin
+        email: forgejo-admin@clearclean.local
+        # Das Secret im Repo ist die Wahrheit: eine Aenderung des Passworts in
+        # der Oberflaeche wird beim naechsten Start zurueckgesetzt.
+        passwordMode: keepUpdated
+
+      # Token per Env aus metrics-secret.sops.yaml
+      metrics:
+        enabled: true
+
+      config:
+        APP_NAME: ClearClean Forgejo (dev)
+        server:
+          DOMAIN: forgejo.dev.cloud.clearclean.local
+          ROOT_URL: https://forgejo.dev.cloud.clearclean.local/
+          # Git nur ueber HTTPS
+          DISABLE_SSH: true
+        database:
+          DB_TYPE: postgres
+          HOST: forgejo-db-rw.forgejo.svc.cluster.local:5432
+        service:
+          # Konten legt nur ein Administrator an, lesen nur mit Anmeldung
+          DISABLE_REGISTRATION: true
+          REQUIRE_SIGNIN_VIEW: true
+        # Kein Runner im Cluster
+        actions:
+          ENABLED: false
+        # Ohne Valkey/Redis: Einstellungen fuer den Betrieb mit einem Pod
+        session:
+          PROVIDER: db
+        cache:
+          ADAPTER: memory
+        queue:
+          TYPE: level
+        indexer:
+          ISSUE_INDEXER_TYPE: bleve
+          REPO_INDEXER_ENABLED: false
+
+      additionalConfigFromEnvs:
+        - name: FORGEJO__DATABASE__NAME
+          valueFrom:
+            secretKeyRef:
+              name: forgejo-db-app
+              key: dbname
+        - name: FORGEJO__DATABASE__USER
+          valueFrom:
+            secretKeyRef:
+              name: forgejo-db-app
+              key: username
+        - name: FORGEJO__DATABASE__PASSWD
+          valueFrom:
+            secretKeyRef:
+              name: forgejo-db-app
+              key: password
+        - name: FORGEJO__METRICS__TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: forgejo-metrics
+              key: token
+
+    # HTTPS ueber das Wildcard-Gateway; TLS terminiert dort.
+    httpRoute:
+      enabled: true
+      parentRefs:
+        - name: traefik-gateway
+          namespace: traefik
+          sectionName: websecure
+      hostnames:
+        - forgejo.dev.cloud.clearclean.local
