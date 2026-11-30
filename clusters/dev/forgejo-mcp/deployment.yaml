@@ -1,0 +1,58 @@
+# MCP-Server fuer Forgejo (https://git.b4mad.industries/agentic-forges/forgejo-mcp).
+# Er hat KEINEN eigenen Token: jeder Client schickt seinen Forgejo-Token im
+# Header Authorization, ohne Token antwortet der Server mit 401. Was ein Client
+# darf, bestimmen Token-Scopes und die Rechte des Benutzers in Forgejo.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: forgejo-mcp
+  namespace: forgejo-mcp
+  labels:
+    app.kubernetes.io/name: forgejo-mcp
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: forgejo-mcp
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: forgejo-mcp
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsUser: 65532
+        runAsGroup: 65532
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: forgejo-mcp
+        # v3.6.0, gebaut in github.com/clear-clean/forgejo-mcp-image (Tag 3.6.0-2).
+        # Upstream hat fuer diese Version kein Image.
+        image: ghcr.io/clear-clean/forgejo-mcp@sha256:6f837122d39bb9fe0a1ec53fbf3ad3b9ad299bbc73e88a8f79c29f59f3e597cd
+        args:
+        - --transport=http
+        - --url=http://forgejo-http.forgejo.svc.cluster.local:3000
+        - --host=0.0.0.0
+        - --http-port=8080
+        # andere Host-Header beantwortet der Server mit 403
+        - --allowed-hosts=forgejo-mcp.dev.cloud.clearclean.local
+        ports:
+        - name: http
+          containerPort: 8080
+        readinessProbe:
+          tcpSocket: {port: http}
+          periodSeconds: 10
+        livenessProbe:
+          tcpSocket: {port: http}
+          initialDelaySeconds: 15
+          periodSeconds: 30
+        resources:
+          requests: {cpu: 20m, memory: 64Mi}
+          limits: {memory: 256Mi}
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop: [ALL]
