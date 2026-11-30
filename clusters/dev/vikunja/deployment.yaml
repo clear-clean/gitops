@@ -1,0 +1,85 @@
+# Vikunja (https://vikunja.io): Aufgaben und Board. Der MCP-Server ist
+# eingebaut (/api/v2/mcp); was ein Client darf, bestimmt sein API-Token.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vikunja
+  namespace: vikunja
+  labels:
+    app.kubernetes.io/name: vikunja
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate   # RWO-Volume auf einem Node
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: vikunja
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: vikunja
+    spec:
+      automountServiceAccountToken: false
+      # Sonst legt Kubernetes fuer den Service "vikunja" Variablen wie
+      # VIKUNJA_SERVICE_HOST an, die Vikunja als Konfiguration lesen wuerde.
+      enableServiceLinks: false
+      securityContext:
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: vikunja
+        image: docker.io/vikunja/vikunja:2.8.0@sha256:35d937baf3b5d5803bed6b9e11d007448b7b536df9e4346dc35551e1072636c3
+        ports:
+        - name: http
+          containerPort: 3456
+        envFrom:
+        - configMapRef:
+            name: vikunja-config
+        env:
+        - name: VIKUNJA_SERVICE_SECRET
+          valueFrom:
+            secretKeyRef: {name: vikunja-secret, key: VIKUNJA_SERVICE_SECRET}
+        # vikunja-db-app erzeugt der CNPG-Operator
+        - name: VIKUNJA_DATABASE_HOST
+          valueFrom:
+            secretKeyRef: {name: vikunja-db-app, key: host}
+        - name: VIKUNJA_DATABASE_DATABASE
+          valueFrom:
+            secretKeyRef: {name: vikunja-db-app, key: dbname}
+        - name: VIKUNJA_DATABASE_USER
+          valueFrom:
+            secretKeyRef: {name: vikunja-db-app, key: username}
+        - name: VIKUNJA_DATABASE_PASSWORD
+          valueFrom:
+            secretKeyRef: {name: vikunja-db-app, key: password}
+        volumeMounts:
+        - {name: data, mountPath: /data}
+        - {name: tmp, mountPath: /tmp}
+        startupProbe:
+          httpGet: {path: /health, port: http}
+          periodSeconds: 5
+          failureThreshold: 60
+        readinessProbe:
+          httpGet: {path: /health, port: http}
+          periodSeconds: 10
+        livenessProbe:
+          tcpSocket: {port: http}
+          periodSeconds: 30
+        resources:
+          requests: {cpu: 50m, memory: 128Mi}
+          limits: {memory: 512Mi}
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop: [ALL]
+      volumes:
+      - name: data
+        persistentVolumeClaim:
+          claimName: vikunja-files
+      - name: tmp
+        emptyDir: {sizeLimit: 256Mi}

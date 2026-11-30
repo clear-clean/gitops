@@ -1,0 +1,28 @@
+# PostgreSQL fuer Vikunja, verwaltet vom CloudNativePG-Operator
+# (clusters/dev/cnpg-operator). Service vikunja-db-rw und Secret vikunja-db-app
+# erzeugt der Operator; die Zugangsdaten stehen nirgends im Repo.
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: vikunja-db
+  namespace: vikunja
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  # Single-Node-Cluster: eine Instanz, keine Replikation.
+  instances: 1
+  # Fest gepinnt, damit ein Operator-Upgrade nicht nebenbei PostgreSQL anhebt.
+  imageName: ghcr.io/cloudnative-pg/postgresql:18.7-system-trixie
+  storage:
+    size: 2Gi
+    storageClass: local-path
+  bootstrap:
+    initdb:
+      database: vikunja
+      owner: vikunja
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      memory: 512Mi

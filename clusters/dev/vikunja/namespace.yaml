@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: vikunja
+  annotations:
+    # Schutz: ein Entfernen aus Git loescht die Aufgaben nicht mit.
+    kustomize.toolkit.fluxcd.io/prune: disabled

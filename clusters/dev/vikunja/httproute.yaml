@@ -1,0 +1,38 @@
+# HTTPS: Oberflaeche, API und MCP-Endpunkt (/api/v2/mcp).
+# TLS terminiert am Gateway (Wildcard-Zertifikat).
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: vikunja
+  namespace: vikunja
+spec:
+  parentRefs:
+  - name: traefik-gateway
+    namespace: traefik
+    sectionName: websecure
+  hostnames:
+  - vikunja.dev.cloud.clearclean.local
+  rules:
+  - backendRefs:
+    - name: vikunja
+      port: 80
+---
+# HTTP: leitet dauerhaft auf HTTPS um.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: vikunja-https-redirect
+  namespace: vikunja
+spec:
+  parentRefs:
+  - name: traefik-gateway
+    namespace: traefik
+    sectionName: web
+  hostnames:
+  - vikunja.dev.cloud.clearclean.local
+  rules:
+  - filters:
+    - type: RequestRedirect
+      requestRedirect:
+        scheme: https
+        statusCode: 301

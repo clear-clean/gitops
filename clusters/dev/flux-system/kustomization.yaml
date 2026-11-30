@@ -13,6 +13,7 @@ resources:
 - forgejo-sync.yaml
 - forgejo-mcp-sync.yaml
 - otterwiki-sync.yaml
+- vikunja-sync.yaml
 - monitoring-sync.yaml
 - monitoring-config-sync.yaml
 - logging-sync.yaml
