@@ -9,7 +9,6 @@ resources:
 - traefik-sync.yaml
 - dokuwiki-sync.yaml
 - cnpg-operator-sync.yaml
-- gitea-sync.yaml
 - forgejo-sync.yaml
 - forgejo-mcp-sync.yaml
 - otterwiki-sync.yaml

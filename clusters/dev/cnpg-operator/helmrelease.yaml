@@ -1,6 +1,6 @@
 # CloudNativePG-Operator: verwaltet PostgreSQL-Cluster (Kind "Cluster",
 # postgresql.cnpg.io/v1) fuer die Apps auf dev. Die Datenbanken selbst
-# liegen bei der jeweiligen App, z. B. clusters/dev/gitea/database.yaml.
+# liegen bei der jeweiligen App, z. B. clusters/dev/forgejo/database.yaml.
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
